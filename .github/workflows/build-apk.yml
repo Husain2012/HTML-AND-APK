@@ -1,0 +1,186 @@
+# =============================================================================
+#  Build APK — cloud Android build for HTML2APK Converter
+# =============================================================================
+#  This workflow turns a generated WebView project into a REAL, signed,
+#  installable `app-debug.apk` on GitHub's runners (which do have a JDK, the
+#  Android SDK and enough RAM — unlike a free Render instance).
+#
+#  It supports two triggers:
+#
+#   1. workflow_dispatch — the HTML2APK backend pushes the generated Android
+#      project to the branch `build-<build_id>` and then calls this workflow
+#      with build_id / app_name / package_name / version. The run checks that
+#      branch out, compiles it and publishes the APK as a GitHub Release tagged
+#      `build-<build_id>`.
+#
+#   2. push — copy this file into your OWN generated project and push it to
+#      main/master: any change under app/, gradle/ or the Gradle scripts builds
+#      the APK automatically. (The `build-**` branches the server pushes are
+#      deliberately excluded so a dispatch never triggers a second, duplicate
+#      build of the same project.)
+#
+#  Nothing else is required: the project ships a complete Gradle wrapper.
+# =============================================================================
+
+name: Build APK
+
+# The backend locates its run through this title (see findRun() in server.js).
+run-name: "APK build-${{ github.event_name == 'workflow_dispatch' && inputs.build_id || github.run_number }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: 'Unique build id (also the release tag: build-<build_id>)'
+        required: true
+        type: string
+      app_name:
+        description: 'App display name'
+        required: false
+        default: 'HTML2APK App'
+        type: string
+      package_name:
+        description: 'Android application id, e.g. com.example.app'
+        required: false
+        default: 'com.html2apk.app'
+        type: string
+      version:
+        description: 'Version name, e.g. 1.0.0'
+        required: false
+        default: '1.0.0'
+        type: string
+
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'app/**'
+      - 'settings.gradle'
+      - 'settings.gradle.kts'
+      - 'build.gradle'
+      - 'build.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/**'
+
+# Needed so the runner can create the Release with the built-in GITHUB_TOKEN.
+permissions:
+  contents: write
+
+# If a build_id is dispatched twice (or a push and a dispatch race), keep only
+# the newest run so releases never collide.
+concurrency:
+  group: apk-${{ github.event_name == 'workflow_dispatch' && inputs.build_id || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Compile & sign debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    env:
+      BUILD_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.build_id || format('run-{0}', github.run_number) }}
+      APP_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.app_name || 'HTML2APK App' }}
+      PACKAGE_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.package_name || '' }}
+      APP_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '1.0.0' }}
+      GRADLE_VERSION: '8.7'
+
+    steps:
+      # ---------------------------------------------------------------- source
+      - name: Checkout generated Android project
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/heads/build-{0}', inputs.build_id) || github.ref }}
+
+      # ------------------------------------------------------------- toolchain
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform & build tools
+        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      # The wrapper JAR is a binary, so regenerate the wrapper when it is absent.
+      - name: Ensure Gradle wrapper
+        run: |
+          set -e
+          if [ ! -f gradlew ] || [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin --no-daemon
+          fi
+          chmod +x gradlew
+
+      # A debug build is auto-signed, but pre-creating the standard debug
+      # keystore guarantees Android accepts the APK ("Install unknown apps").
+      - name: Create debug signing keystore
+        run: |
+          set -e
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -keypass android \
+              -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      # ----------------------------------------------------------------- build
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Collect & verify the APK
+        id: apk
+        run: |
+          set -e
+          SRC=$(find . -type f -path '*/build/outputs/apk/debug/*.apk' | head -n1)
+          if [ -z "$SRC" ]; then
+            echo "::error::No debug APK was produced by Gradle."
+            exit 1
+          fi
+
+          SAFE=$(printf '%s' "${APP_NAME:-app}" | tr -cs '[:alnum:]' '-' | sed 's/^-\|-$//g')
+          OUT="${SAFE:-app}-${BUILD_ID}.apk"
+          cp "$SRC" "$OUT"
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+
+          BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -n1)
+          "$BT/apksigner" verify --print-certs "$OUT"
+          ls -lh "$OUT"
+
+      # ------------------------------------------------------------- publishing
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ github.event_name == 'workflow_dispatch' && inputs.build_id || github.run_number }}
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (tag build-<build_id>)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="build-${BUILD_ID}"
+          NOTES="Installable debug-signed APK built in the cloud by HTML2APK Converter."
+          NOTES="${NOTES}\n\n- build id: ${BUILD_ID}"
+          NOTES="${NOTES}\n- package: ${PACKAGE_NAME}"
+          NOTES="${NOTES}\n- version: ${APP_VERSION}"
+          NOTES="${NOTES}\n- workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          NOTES="${NOTES}\n\nDownload the .apk asset below and install it on your Android device."
+          gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "$TAG" "${{ steps.apk.outputs.path }}" \
+            --title "${APP_NAME} ${APP_VERSION}" \
+            --notes "$(printf '%b' "$NOTES")" \
+            --latest=false

@@ -1,0 +1,9 @@
+{
+  "generator": "HTML2APK Converter",
+  "generatedAt": "2026-12-02T15:25:48.687Z",
+  "appName": "Smoke App",
+  "packageName": "com.smoke.test",
+  "version": "1.2.3",
+  "versionCode": 10203,
+  "note": "This is a generated Android WebView wrapper project. Open it in Android Studio and run \"Build > Build Bundle(s) / APK(s) > Build APK(s)\" to produce a real installable APK."
+}

@@ -1,0 +1,13 @@
+{
+  "generator": "HTML2APK Converter",
+  "generatedAt": "2026-12-02T15:33:50.369Z",
+  "artifactType": "android-studio-project",
+  "appName": "Zip App",
+  "packageName": "com.zip.app",
+  "version": "2.0.0",
+  "versionCode": 20000,
+  "compileSdk": 34,
+  "minSdk": 24,
+  "targetSdk": 34,
+  "note": "This is a generated Android WebView wrapper project, NOT a compiled APK. No .apk binary is produced server-side because that requires the Android SDK (aapt2/d8/apksigner). See BUILDING.md — build it with Android Studio, local Gradle, or the bundled GitHub Actions workflow."
+}

@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>HTML2APK Converter — Turn HTML into an Android APK</title>
-<meta name="description" content="Upload HTML or a ZIP web package and generate a downloadable Android APK (WebView wrapper) project." />
+<meta name="description" content="Upload HTML or a ZIP web package and generate a downloadable Android Studio project (WebView wrapper) ready to build into an APK." />
 
 <!-- Tailwind CSS (Play CDN) — requires an internet connection for styling -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -119,12 +119,12 @@
       Simulated Android build pipeline · No local SDK required
     </div>
     <h2 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-      Ship your web app as a <span class="bg-gradient-to-r from-brand-500 to-violet-500 bg-clip-text text-transparent">native APK</span>
+      Ship your web app as a <span class="bg-gradient-to-r from-brand-500 to-violet-500 bg-clip-text text-transparent">native Android app</span>
     </h2>
     <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-500 dark:text-slate-400">
       Drop a single <code class="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-[11px] dark:bg-slate-800">.html</code> file or a full
       <code class="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-[11px] dark:bg-slate-800">.zip</code> website — or paste your code.
-      We generate a ready-to-build Android WebView project plus a downloadable APK artefact.
+      We generate a ready-to-build Android Studio project (WebView wrapper). Compile it into a real APK in one step with Android Studio or the bundled GitHub Actions workflow.
     </p>
   </section>
 
@@ -301,8 +301,8 @@
             <svg id="spinIcon" viewBox="0 0 24 24" class="h-[18px] w-[18px] animate-spin" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.2-8.6" stroke-linecap="round"/></svg>
           </span>
           <div>
-            <h3 id="progressTitle" class="text-sm font-bold text-slate-900 dark:text-white">Building your APK…</h3>
-            <p id="progressSub" class="text-[11px] text-slate-500 dark:text-slate-400">Starting the simulated Gradle worker</p>
+            <h3 id="progressTitle" class="text-sm font-bold text-slate-900 dark:text-white">Building your Android APK…</h3>
+            <p id="progressSub" class="text-[11px] text-slate-500 dark:text-slate-400">Starting the build worker</p>
           </div>
         </div>
         <div class="text-right">
@@ -312,6 +312,14 @@
 
       <div class="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
         <div id="progressBar" class="relative h-full w-0 rounded-full bg-gradient-to-r from-brand-500 to-violet-500 shimmer overflow-hidden transition-all duration-300 ease-out"></div>
+      </div>
+
+      <div id="runLinkWrap" class="mt-3 hidden">
+        <a id="runLink" href="#" target="_blank" rel="noopener"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1 text-[11.5px] font-semibold text-brand-700 transition hover:bg-brand-100 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300 dark:hover:bg-brand-500/20">
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.5 2.87 8.32 6.84 9.67.5.09.68-.22.68-.48v-1.7c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9v2.82c0 .27.18.58.69.48A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+          View the live GitHub Actions run
+        </a>
       </div>
 
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -338,8 +346,8 @@
               <svg viewBox="0 0 24 24" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
             </div>
             <div class="min-w-0 flex-1">
-              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Build succeeded</h3>
-              <p id="successSub" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Your Android package is ready to download.</p>
+              <h3 id="successTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Android project generated</h3>
+              <p id="successSub" class="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Your ready-to-build Android Studio project is ready to download.</p>
               <div class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <span id="badgeSize" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300"></span>
                 <span id="badgeFiles" class="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300"></span>
@@ -348,23 +356,71 @@
             </div>
           </div>
 
-          <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <a id="downloadApk" href="#" download
-              class="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:shadow-xl active:scale-[.99]">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-              Download APK
-            </a>
+          <div class="mt-6 space-y-3">
+            <!-- Real, installable APK — present when the cloud build ran -->
+            <div id="apkBlock" class="hidden">
+              <a id="downloadApk" href="#" download
+                class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:shadow-xl active:scale-[.99]">
+                <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>
+                Download installable APK (.apk)
+              </a>
+              <p id="apkMeta" class="mt-2 text-center text-[11.5px] text-slate-500 dark:text-slate-400"></p>
+            </div>
+
+            <!-- Source project — always available -->
             <a id="downloadZip" href="#" download
-              class="flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800">
+              class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800">
               <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a2 2 0 0 1 2-2h5l3 3h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>
-              Download Android project (.zip)
+              Download Android Studio project (.zip)
             </a>
+            <p class="text-center text-[11.5px] text-slate-500 dark:text-slate-400">
+              Full WebView-wrapper source · your web app in <code class="font-mono">app/src/main/assets/</code> · Gradle wrapper 8.7 included
+            </p>
           </div>
 
-          <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-[11.5px] leading-relaxed text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
-            <strong class="font-semibold">Note:</strong> real Android compilation needs the Android SDK. The
-            <code class="font-mono">.apk</code> here is a mock artefact — download the project ZIP, open it in Android Studio and run
-            <em>Build &gt; Build APK(s)</em> for an installable file.
+          <!-- Shown when a real APK was produced in the cloud -->
+          <div id="installGuide" class="mt-6 hidden rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+            <h4 class="flex items-center gap-2 text-[12.5px] font-bold text-slate-800 dark:text-slate-200">
+              <svg viewBox="0 0 24 24" class="h-4 w-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+              Install it on your phone
+            </h4>
+            <ol class="mt-2.5 space-y-2 text-[12px] leading-relaxed text-slate-600 dark:text-slate-400">
+              <li class="flex gap-2"><span class="font-mono font-bold text-emerald-500">1</span><span>Transfer the downloaded <code class="font-mono">.apk</code> to your Android device (USB, cloud drive or email).</span></li>
+              <li class="flex gap-2"><span class="font-mono font-bold text-emerald-500">2</span><span>Tap it. If Android blocks the install, allow <em>Install unknown apps</em> for your browser / file manager.</span></li>
+              <li class="flex gap-2"><span class="font-mono font-bold text-emerald-500">3</span><span>Launch the app — your web app opens full-screen in a WebView.</span></li>
+            </ol>
+            <p id="releaseLinkWrap" class="mt-3 hidden border-t border-slate-200 pt-3 text-[11.5px] leading-relaxed text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              The same debug-signed APK is also published as a GitHub Release asset —
+              <a id="releaseLink" href="#" target="_blank" rel="noopener" class="font-semibold text-brand-600 underline decoration-dotted underline-offset-2 dark:text-brand-400">open the release</a>.
+            </p>
+          </div>
+
+          <!-- Shown for offline builds (no GitHub credentials configured) -->
+          <div id="cloudGuide" class="mt-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+            <h4 class="flex items-center gap-2 text-[12.5px] font-bold text-slate-800 dark:text-slate-200">
+              <svg viewBox="0 0 24 24" class="h-4 w-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17V7a2 2 0 0 1 2-2h5l3 3h4a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/></svg>
+              How to get an installable APK
+            </h4>
+            <ol class="mt-2.5 space-y-2 text-[12px] leading-relaxed text-slate-600 dark:text-slate-400">
+              <li class="flex gap-2"><span class="font-mono font-bold text-brand-500">1</span><span>Unzip the project and open the folder in <strong class="font-semibold text-slate-700 dark:text-slate-300">Android Studio</strong> (Hedgehog 2023.1.1 or newer).</span></li>
+              <li class="flex gap-2"><span class="font-mono font-bold text-brand-500">2</span><span>Let Gradle sync, then <em>Build &gt; Build App Bundle(s) / APK(s) &gt; Build APK(s)</em>.</span></li>
+              <li class="flex gap-2"><span class="font-mono font-bold text-brand-500">3</span><span>Install <code class="font-mono">app/build/outputs/apk/debug/app-debug.apk</code> on your phone.</span></li>
+            </ol>
+            <p class="mt-3 border-t border-slate-200 pt-3 text-[11.5px] leading-relaxed text-slate-500 dark:border-slate-800 dark:text-slate-400">
+              No Android Studio? Push the unzipped folder to GitHub — the bundled
+              <code class="font-mono">.github/workflows/build-apk.yml</code> builds a debug APK for you
+              (<em>Actions → latest run → app-debug-apk</em>). The Gradle wrapper is included, so
+              <code class="font-mono">./gradlew assembleDebug</code> works locally too.
+            </p>
+          </div>
+
+          <div id="noApkNote" class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-[11.5px] leading-relaxed text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-300">
+            <strong class="font-semibold">Why is there no ready-made .apk?</strong> Cloud builds run only when the
+            server is configured with GitHub credentials (<code class="font-mono">GITHUB_TOKEN</code>,
+            <code class="font-mono">GITHUB_OWNER</code>, <code class="font-mono">GITHUB_REPO</code>). Without them this
+            instance can't reach an Android SDK, and a ZIP renamed to <code class="font-mono">.apk</code> is
+            <em>not</em> a valid package — that's what causes
+            <em>“There was a problem parsing the package”</em>. You still get the complete, ready-to-build project.
           </div>
 
           <div class="mt-5 flex justify-center">
@@ -746,6 +802,16 @@ function renderProgress(build) {
     ? 'Build complete'
     : active ? active.label + '…' : 'Preparing worker…';
 
+  // Live GitHub Actions run (only for cloud builds).
+  const runUrl = build.cloud && build.cloud.runUrl;
+  const runWrap = $('runLinkWrap');
+  if (runUrl) {
+    $('runLink').href = runUrl;
+    runWrap.classList.remove('hidden');
+  } else {
+    runWrap.classList.add('hidden');
+  }
+
   const ring = { done: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400', active: 'bg-brand-100 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300', error: 'bg-red-100 text-red-600 dark:bg-red-500/15 dark:text-red-400', pending: 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500' };
   $('stageList').innerHTML = build.stages.map((s, i) => `
     <li class="flex items-center gap-3 rounded-lg px-3 py-2 ${s.state === 'active' ? 'bg-brand-50 dark:bg-brand-500/10' : ''}">
@@ -760,18 +826,55 @@ function renderProgress(build) {
 }
 
 /* ------------------------------------------------------------- success */
+const BTN_APK = 'flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:shadow-xl active:scale-[.99]';
+const BTN_ZIP = 'flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800';
+
 function showSuccess(build) {
   const a = build.artifacts || {};
+  const apkReady = Boolean(a.apkReady && a.apkUrl);
+
   $('progressView').classList.add('hidden');
   $('successView').classList.remove('hidden');
-  $('successSub').textContent = `"${build.appName}" v${build.version} was packaged successfully.`;
+
+  $('successTitle').textContent = apkReady ? 'Your installable APK is ready' : 'Android project generated';
+  $('successSub').textContent = apkReady
+    ? `"${build.appName}" v${build.version} — signed .apk compiled in the cloud.`
+    : `"${build.appName}" v${build.version} — Android Studio project ready.`;
   $('badgeSize').textContent = a.sizeLabel || '';
   $('badgeFiles').textContent = (a.files || 0) + ' web files';
   $('badgePkg').textContent = build.packageName;
-  $('downloadApk').href = API + a.apkUrl;
-  $('downloadZip').href = API + a.zipUrl;
+
+  $('downloadZip').href = API + (a.zipUrl || a.projectZipUrl || '#');
+  $('downloadZip').className = apkReady ? BTN_ZIP : BTN_APK;
+
+  if (apkReady) {
+    $('downloadApk').href = API + a.apkUrl;
+    $('apkMeta').textContent = `${a.apkFilename} · ${a.sizeLabel} · debug-signed — installs on Android 7.0+`;
+    $('apkBlock').classList.remove('hidden');
+    $('installGuide').classList.remove('hidden');
+    $('cloudGuide').classList.add('hidden');
+    $('noApkNote').classList.add('hidden');
+    if (a.releaseUrl) {
+      $('releaseLink').href = a.releaseUrl;
+      $('releaseLinkWrap').classList.remove('hidden');
+    } else {
+      $('releaseLinkWrap').classList.add('hidden');
+    }
+  } else {
+    $('apkBlock').classList.add('hidden');
+    $('installGuide').classList.add('hidden');
+    $('cloudGuide').classList.remove('hidden');
+    $('noApkNote').classList.remove('hidden');
+  }
+
   $('successView').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  showAlert('success', 'APK generated. Use the download buttons below.', { sticky: true });
+  showAlert(
+    'success',
+    apkReady
+      ? 'Installable APK compiled and signed in the cloud. Download it and install it on your Android device.'
+      : 'Android Studio project generated. Download it, then build the APK with Android Studio or the bundled GitHub Actions workflow.',
+    { sticky: true }
+  );
   if (build.warnings && build.warnings.length) renderWarnings(build.warnings);
   restoreBuildButton();
 }

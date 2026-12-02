@@ -1,0 +1,14 @@
+{
+  "generator": "HTML2APK Converter",
+  "generatedAt": "2026-12-02T17:12:20.335Z",
+  "artifactType": "android-studio-project",
+  "appName": "نور القران",
+  "packageName": "com.example.GAME",
+  "version": "1.0.0",
+  "versionCode": 10000,
+  "compileSdk": 34,
+  "minSdk": 24,
+  "targetSdk": 34,
+  "gradleWrapper": "8.7",
+  "note": "Generated Android WebView wrapper project with a complete Gradle wrapper. Compile it with Android Studio, ./gradlew assembleDebug, or the bundled GitHub Actions workflow to produce an installable APK."
+}
