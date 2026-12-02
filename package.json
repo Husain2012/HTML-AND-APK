@@ -1,0 +1,21 @@
+{
+  "name": "html2apk-converter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HTML2APK Converter - turn HTML / ZIP web packages into a downloadable Android APK (WebView wrapper) project.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "archiver": "^7.0.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^2.0.1"
+  }
+}
